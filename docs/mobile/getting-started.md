@@ -37,8 +37,11 @@ requests; guest carts ride an `X-Cart-Token` header and merge into the
 account on sign-in, which also sends a stable `device_name` for
 [device sessions](/backend/modules/auth). The `Accept-Language` header
 follows the in-app locale, and backend media URLs are rebased onto the
-configured API origin. The API client ports its behavior from the
-storefront's client — single-flight 401 handling included.
+configured API origin. Like the storefront's client, every call carries
+an `X-Tenant-Host` header so the API resolves the right store (see
+[Multi-tenancy](/architecture/multi-tenancy)). The API client ports its
+behavior from the storefront's client — single-flight 401 handling
+included.
 
 ## Running it
 

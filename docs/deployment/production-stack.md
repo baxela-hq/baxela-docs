@@ -50,3 +50,29 @@ stack — always pass `--env-file` and `-f` in production.
   port explicitly if you need host access.
 - Build assets (Dockerfiles, nginx configs, php.ini) live in
   `infrastructure/docker/production/` in the monorepo.
+
+## Multi-store production notes
+
+The stack is multi-store, and production differs from development in a
+few deliberate ways:
+
+- **Seed the default store once** after the first deploy — the platform
+  fails closed without it:
+
+  ```bash
+  docker compose --env-file .env.production -f docker-compose.prod.yml \
+    exec backend php artisan db:seed \
+    --class='Modules\Tenant\Database\Seeders\TenantDatabaseSeeder'
+  ```
+
+- **Run with `TENANCY_FALLBACK_HOSTS` empty** so unknown hosts get a
+  `404` instead of silently serving the default store.
+- Set `TENANCY_SUBDOMAIN_BASE` to the platform's base domain —
+  self-serve onboarding creates stores at `<slug>.<base>` — and route
+  the wildcard to the storefront, which serves any host. Custom domains
+  are attached per store and verified by challenge (see
+  [Multi-tenancy](/architecture/multi-tenancy)); terminate TLS for store
+  domains at your edge proxy.
+- Gateway webhooks address stores directly
+  (`/api/v1/payment/webhook/{tenantSlug}/{driver}`), so one gateway
+  account can serve every store that configures it.

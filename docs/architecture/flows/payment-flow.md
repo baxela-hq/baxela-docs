@@ -56,7 +56,7 @@ sequenceDiagram
     API-->>Storefront: payment_id + payment_url (null for manual)
     Storefront->>Gateway: redirect customer (hosted drivers only)
 
-    Gateway->>API: POST /payment/webhook/stripe (signed)
+    Gateway->>API: POST /payment/webhook/{tenantSlug}/stripe (signed)
     API->>Driver: handleWebhook(request)
     Driver-->>API: transaction_id + status (signature verified)
     API->>API: idempotent settle (PENDING only)
@@ -84,22 +84,28 @@ are acked as no-ops).
   (deferred payment methods) is rejected too, so the payment stays
   PENDING until its terminal event.
 
-The Stripe driver is configured in the backend's `.env`:
+The Stripe driver is configured with these keys — stored per store in
+the admin panel's payment settings (see
+[Payment](/backend/modules/payment)), with the `.env` values acting as a
+fallback:
 
-| Variable                | Description                                                          |
-| ----------------------- | -------------------------------------------------------------------- |
-| `STRIPE_SECRET`         | Stripe API secret key; without it the `stripe` method is not offered |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret for `POST /api/v1/payment/webhook/stripe`             |
-| `STRIPE_SUCCESS_URL`    | Storefront return page; `{order_code}` is templated in               |
-| `STRIPE_CANCEL_URL`     | Cancelled-checkout return page                                       |
+| Variable                | Description                                                           |
+| ----------------------- | --------------------------------------------------------------------- |
+| `STRIPE_SECRET`         | Stripe API secret key; without it the `stripe` method is not offered  |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for `POST /api/v1/payment/webhook/{tenantSlug}/stripe` |
+| `STRIPE_SUCCESS_URL`    | Storefront return page; `{order_code}` is templated in                |
+| `STRIPE_CANCEL_URL`     | Cancelled-checkout return page                                        |
 
 ## The other gateway drivers
 
-Every additional gateway follows the same contract — credentials in the
-backend's `.env`, webhook at `POST /api/v1/payment/webhook/{driver}`,
-return/pending/cancel URLs templating `{order_code}` onto the
-storefront's `/payment/return` page. Non-terminal webhook events are
-rejected so the payment stays PENDING until a terminal one lands.
+Every additional gateway follows the same contract — per-store
+credentials administered in the admin panel (`.env` as fallback), webhook
+at `POST /api/v1/payment/webhook/{tenantSlug}/{driver}`, and return
+URLs derived in production from the order store's primary verified
+domain ([Multi-tenancy](/architecture/multi-tenancy)); the `.env`
+return-URL variables are development/test fallbacks. Non-terminal
+webhook events are rejected so the payment stays PENDING until a
+terminal one lands.
 
 | Driver        | Credentials                                                                     | Webhook verification                           | Settles on                                                                            |
 | ------------- | ------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -125,7 +131,8 @@ Each driver also takes its return/cancel URL variables
 3. Register it under its enum value in
    `Modules/Payment/config/payment.php` plus a config block for its
    env-driven credentials.
-4. Point the gateway's webhook at `POST /api/v1/payment/webhook/{driver}`
+4. Point the gateway's webhook at
+   `POST /api/v1/payment/webhook/{tenantSlug}/{driver}`
    — `HandleWebhookAction` handles matching, idempotent settling, order
    `markAsPaid` and events generically.
 5. Sync the storefront: extend `ApiPaymentMethod` in `lib/api/types.ts`

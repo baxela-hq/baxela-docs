@@ -53,8 +53,14 @@ Notable backend-specific variables:
 | Variable                                     | Description                                                                                      |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `CORS_ALLOWED_ORIGINS`                       | Comma-separated browser origins allowed to call the API (storefront, admin)                      |
+| `TENANCY_FALLBACK_HOSTS`                     | Hosts served by the default store (develop: `localhost,127.0.0.1`; production: empty)            |
+| `TENANCY_CENTRAL_HOSTS`                      | Hosts serving host-less platform/admin traffic (default: empty)                                  |
+| `TENANCY_SUBDOMAIN_BASE`                     | Base domain for self-serve store subdomains (`<slug>.<base>`)                                    |
+| `TENANCY_MAX_TENANTS_PER_USER`               | Per-user cap on stores created through onboarding (default: 3)                                   |
+| `TENANCY_DOMAIN_VERIFICATION_TTL`            | Domain-challenge token lifetime in hours (default: 48)                                           |
+| `TENANCY_DOMAIN_COOLING_OFF_DAYS`            | Days a released domain waits before another store can attach it (default: 7)                     |
 | `STRIPE_SECRET`                              | Stripe API secret key; the `stripe` payment method is only offered when it is set                |
-| `STRIPE_WEBHOOK_SECRET`                      | Signing secret for `POST /api/v1/payment/webhook/stripe`                                         |
+| `STRIPE_WEBHOOK_SECRET`                      | Signing secret for `POST /api/v1/payment/webhook/{tenantSlug}/stripe`                            |
 | `STRIPE_SUCCESS_URL`                         | Storefront return page after hosted checkout (`{order_code}` templated)                          |
 | `STRIPE_CANCEL_URL`                          | Storefront return page for cancelled checkouts                                                   |
 | `ADMIN_NOTIFICATION_EMAILS`                  | Comma-separated admin recipients for email notifications (default: mail sender)                  |
@@ -62,9 +68,16 @@ Notable backend-specific variables:
 | `REVERB_APP_ID`/`_KEY`/`_SECRET`             | Laravel Reverb credentials for realtime notification broadcasting                                |
 | `VAPID_PUBLIC_KEY`/`_PRIVATE_KEY`/`_SUBJECT` | Web-push signing keys (`php artisan notification:generate-vapid`); the channel no-ops when unset |
 
+See [Multi-tenancy](/architecture/multi-tenancy) for how these shape
+store resolution, domain verification, and onboarding.
+
 Every additional payment driver (PayPal, Adyen, Mercado Pago, NowPayments,
 Checkout.com, Razorpay) brings its own credential block —
 see [Payment flow](/architecture/flows/payment-flow) for the full per-driver
-variable tables. The shared-hosting deploy tool keeps its connection
+variable tables. Payment credentials and return URLs are resolved
+**per store** — the admin panel stores each store's gateway keys in the
+database, and in production the return URL is derived from the store's
+primary verified domain; the `.env` values are development/test
+fallbacks. The shared-hosting deploy tool keeps its connection
 settings in `.env.sharedhosting` at the repo root (see
 [Shared hosting](/deployment/shared-hosting)).

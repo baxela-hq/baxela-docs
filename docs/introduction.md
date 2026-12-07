@@ -14,6 +14,10 @@ and a Next.js storefront — all developed together in a single monorepo.
   (Catalog, Orders, Payments, Shipping, …) via
   [nwidart/laravel-modules](https://github.com/nwidart/laravel-modules), not
   a distributed microservice sprawl.
+- **Multi-store** — one installation serves many independent stores,
+  each with its own catalog, domains, settings, and staff, isolated
+  row-level in a shared database (see
+  [Multi-tenancy](/architecture/multi-tenancy)).
 - **Event-driven** — modules communicate through domain events and listener
   reactions, keeping them loosely coupled.
 - **Headless / API-first** — the storefront, admin and mobile app are
@@ -39,7 +43,9 @@ and a Next.js storefront — all developed together in a single monorepo.
 - **[Installation](/guide/installation)** — get the whole platform
   running with one `docker compose up -d`.
 - **[Architecture](/architecture/modular-monolith)** — how the modular
-  monolith and its modules fit together.
+  monolith and its modules fit together, and
+  [Multi-tenancy](/architecture/multi-tenancy) — how one installation
+  serves many stores.
 - **[Dependency graph](https://htmlpreview.github.io/?https://github.com/baxela-hq/baxela/blob/main/docs/module-dependency-graph.html)** —
   an interactive map of how the modules actually reference each other,
   regenerated after each release.

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 # Events
@@ -57,6 +57,12 @@ event store).
 | `PagePublishedEvent`      | A CMS page is published       |
 | `PageUnpublishedEvent`    | A CMS page is unpublished     |
 | `PostCommentCreatedEvent` | A customer comments on a post |
+
+### Core
+
+| Event            | When                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `TenantResolved` | The tenant-resolution middleware identifies the request's store; Setting reacts by applying the store runtime |
 
 ### Inventory
 

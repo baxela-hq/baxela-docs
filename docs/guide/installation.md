@@ -66,6 +66,24 @@ curl http://localhost:8085/up
 The `/up` route goes through nginx and php-fpm into Laravel, so a `200`
 response means the entire request path is healthy.
 
+## Multiple stores on localhost
+
+The stack is multi-store by default. Browsers resolve every
+`*.localhost` name to loopback, the storefront dev server serves any
+host on `:3000`, and the API maps the develop fallback hosts
+(`localhost`, `127.0.0.1`) to the default store. The dev-only
+`StorefrontHostsSeeder` adds two demo stores served on `a.localhost` and
+`b.localhost`, so `http://a.localhost:3000` and `http://b.localhost:3000`
+are two different shops against the same API.
+
+```bash
+docker compose exec app php artisan db:seed \
+  --class='Modules\Tenant\Database\Seeders\StorefrontHostsSeeder'
+```
+
+How requests pick their store — headers, webhook slugs, verification —
+is documented in [Multi-tenancy](/architecture/multi-tenancy).
+
 ## What's next
 
 Read [Configuration](/guide/configuration) for the available

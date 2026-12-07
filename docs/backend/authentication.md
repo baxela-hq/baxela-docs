@@ -17,6 +17,11 @@ enumeration-safe, and never reveals whether an account exists. Tokens
 are issued per device (see [Auth](/backend/modules/auth) for the
 device-session model, TTLs, and the session management endpoints).
 
+Accounts are global across stores: the sign-in response returns the
+user's store `memberships` and an `active_tenant` when the user belongs
+to exactly one store — see [Multi-tenancy](/architecture/multi-tenancy)
+for how requests select the store they act on.
+
 ## Building blocks
 
 | Piece          | Where             | Purpose                                                                                                          |

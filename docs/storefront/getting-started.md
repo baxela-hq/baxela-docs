@@ -17,6 +17,13 @@ brand palette comes from the admin's `storefront_theme` setting
 flash-free, cookie-driven mode switch — the whole UI is built on a
 design-token layer.
 
+One deployment serves many stores: the storefront resolves the store
+from the request host, forwarding it as an `X-Tenant-Host` header on
+every API call (the browser's `location.host` on client fetches, the
+request host during SSR). Settings, theme, menus, and media all resolve
+per store, and canonical/sitemap/Open-Graph URLs derive from the
+visited host — see [Multi-tenancy](/architecture/multi-tenancy).
+
 Checkout offers the payment methods returned by
 `GET /payment/user/methods` — hosted drivers like Stripe, PayPal, Adyen,
 Mercado Pago, Checkout.com and Razorpay redirect to the gateway and land

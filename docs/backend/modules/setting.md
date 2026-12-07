@@ -5,8 +5,11 @@ sidebar_position: 14
 # Setting
 
 Responsible for keeping system settings: website title/description, the
-store's default language and currency, the announcement bar, and the
-storefront theme.
+announcement bar, and the storefront theme. Settings are store-owned —
+each store keeps its own rows — while installation-level rows
+(`tenant_id` null) hold platform-wide values. A store's default language
+and currency come from its enabled lists in the
+[Tenant module](/backend/modules/tenant).
 
 ## Tables
 

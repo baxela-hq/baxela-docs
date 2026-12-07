@@ -17,9 +17,7 @@ import { readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-const platformRepo = resolve(
-  process.argv[2] ?? process.env.BAXELA_REPO ?? '../baxela',
-);
+const platformRepo = resolve(process.argv[2] ?? process.env.BAXELA_REPO ?? '../baxela');
 const sourceDir = join(platformRepo, 'apps/backend/docs/erd');
 const targetDir = resolve('docs/backend/erd');
 
@@ -42,9 +40,7 @@ function stripGeneratedHeader(markdown) {
   if (firstNewline === -1) {
     return markdown;
   }
-  return markdown
-    .slice(firstNewline + 1)
-    .replace(/^\n/, '');
+  return markdown.slice(firstNewline + 1).replace(/^\n/, '');
 }
 
 const sourceFiles = (await readdir(sourceDir)).filter((f) => f.endsWith('.md'));

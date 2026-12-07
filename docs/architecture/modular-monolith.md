@@ -32,10 +32,15 @@ Modules live in `apps/backend/Modules/`, one folder per module.
 | [Setting](/backend/modules/setting)           | System settings                                           |
 | [Shipping](/backend/shipping)                 | Shipping methods, zones, rates, shipments                 |
 | [Support](/backend/modules/support)           | Customer support tickets                                  |
+| [Tenant](/backend/modules/tenant)             | Stores, domains, memberships, onboarding                  |
 | [User](/backend/modules/user)                 | Customers/users                                           |
 
 See [Backend / Modules](/backend/modules/auth) for the per-module
 reference: tables, emitted/listened events, and dependencies.
+
+The same deployment serves many stores: one installation hosts any number
+of independent tenants, isolated row-level in the shared database. See
+[Multi-tenancy](/architecture/multi-tenancy).
 
 ## How modules interact
 
@@ -49,7 +54,9 @@ reference: tables, emitted/listened events, and dependencies.
   module's internals.
 - **Table prefixes** — each module's tables are prefixed with the module
   name (`catalog_products`, `order_orders`, `shipping_rates`, …), keeping
-  the single database physically partitioned by module.
+  the single database physically partitioned by module. Store-owned
+  tables additionally carry a `tenant_id` column that scopes every row
+  to one store.
 
 ## Interactive dependency graph
 

@@ -5,9 +5,14 @@ sidebar_position: 1
 # Getting started
 
 The admin panel is a React SPA that consumes the Baxela Laravel API to
-manage catalog, content, discounts, support, media, orders, users and
-system settings. It is built on top of
-[shadcn-admin](https://github.com/satnaing/shadcn-admin).
+manage catalog, content, discounts, support, media, orders, users, stores
+and system settings. It is built on top of
+[shadcn-admin](https://github.com/satnaing/shadcn-admin). It is
+multi-store by design: the panel targets one store at a time — the
+selection rides an `X-Tenant-Id` header on every API call — and members
+switch between the stores they belong to from the header, while platform
+super-admins administer every store (see
+[Multi-tenancy](/architecture/multi-tenancy)).
 
 Multilingual and RTL-ready by design: the UI ships Farsi (`fa`) and
 English (`en`) today, and content entities carry per-language translations
@@ -53,6 +58,12 @@ override.
 - **Users & Settings** — admin users, device-session management with
   real sign-out, and system settings including the storefront theme
   selector.
+- **Stores & members** — the store switcher in the header (your own
+  stores, or every store for super-admins); member management for the
+  active store (invite, suspend, roles, ownership transfer); the
+  self-serve store-onboarding flow for new merchants; and, for
+  super-admins only, tenant administration (create/suspend/delete
+  stores, domain verification, extension toggles).
 - Server-driven data tables (pagination, sorting, `filter[field]` filters —
   all synced to the URL).
 - Light/dark mode, layout variants, font options (per-language UI fonts,
@@ -133,7 +144,7 @@ src/
 ├── components/          # ui primitives, shared data-table parts, layout, tiptap
 ├── shared/              # API client, error types, locale/tree utils, shared types
 ├── hooks/               # useAppTranslation, useTableUrlState, useDialogState, …
-├── stores/              # zustand auth store
+├── stores/              # zustand auth + tenant stores
 ├── context/             # theme / direction / font / layout providers
 ├── i18n/                # i18next setup (fa default, en fallback)
 └── styles/              # Tailwind CSS v4 theme
